@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём Рождения, Рома!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #f2e4e1;
+        }
+
+        /* ===== LOCK SCREEN ===== */
+        #lock-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f2e4e1 0%, #e8d5e0 50%, #f2e4e1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #lock-screen.unlocked {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .lock-icon {
+            font-size: 64px;
+            margin-bottom: 30px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .lock-title {
+            color: #5a4a5e;
+            font-size: 18px;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .password-input {
+            background: rgba(0, 0, 0, 0.04);
+            border: 2px solid rgba(90, 74, 94, 0.25);
+            border-radius: 50px;
+            padding: 14px 28px;
+            font-size: 24px;
+            color: #5a4a5e;
+            text-align: center;
+            width: 200px;
+            letter-spacing: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Georgia', serif;
+        }
+
+        .password-input::placeholder {
+            color: rgba(90, 74, 94, 0.3);
+            letter-spacing: 4px;
+            font-size: 16px;
+        }
+
+        .password-input:focus {
+            border-color: rgba(90, 74, 94, 0.5);
+        }
+
+        .lock-hint {
+            color: rgba(90, 74, 94, 0.4);
+            font-size: 13px;
+            margin-top: 20px;
+            letter-spacing: 1px;
+        }
+
+        .error-shake { animation: shake 0.5s ease-in-out; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        #main-content {
+            display: none;
+            background: linear-gradient(135deg, #f2e4e1 0%, #e8d5e0 50%, #f2e4e1 100%);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        #main-content.visible { display: block; }
+
+        /* Floating balloons */
+        .balloons-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-balloon {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.2;
+        }
+
+        .balloon-drift {
+            animation: balloonDrift ease-in-out infinite alternate;
+        }
+
+        @keyframes balloonDrift {
+            0% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            33% { transform: translateY(-15px) translateX(8px) rotate(5deg); }
+            66% { transform: translateY(-8px) translateX(-6px) rotate(-3deg); }
+            100% { transform: translateY(-20px) translateX(4px) rotate(4deg); }
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .section-hero { min-height: 100vh; }
+        .section-final { min-height: 100vh; }
+
+        .section-title {
+            color: #3a2a3e;
+            font-size: clamp(26px, 6vw, 46px);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .section-text {
+            color: rgba(58, 42, 62, 0.7);
+            font-size: clamp(15px, 3vw, 19px);
+            max-width: 560px;
+            line-height: 1.9;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+        }
+
+        .section-subtitle {
+            color: rgba(58, 42, 62, 0.45);
+            font-size: clamp(13px, 2.5vw, 15px);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .visible-section .section-title,
+        .visible-section .section-text,
+        .visible-section .section-subtitle,
+        .visible-section .section-extra {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-extra {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+        }
+
+        /* Big emoji */
+        .big-heart {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+
+        /* Names */
+        .names {
+            color: #3a2a3e;
+            font-size: clamp(32px, 8vw, 56px);
+            font-style: italic;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.1s, transform 0.8s ease 0.1s;
+        }
+
+        .visible-section .names { opacity: 1; transform: translateY(0); }
+
+        /* Date badge */
+        .date-badge {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(58, 42, 62, 0.15);
+            border-radius: 50px;
+            padding: 10px 30px;
+            color: #5a4a5e;
+            font-size: 18px;
+            letter-spacing: 3px;
+            margin: 15px 0;
+        }
+
+        /* CTA Button */
+        .cta-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(180, 140, 200, 0.2), rgba(200, 160, 220, 0.25));
+            border: 1px solid rgba(90, 74, 94, 0.2);
+            border-radius: 50px;
+            padding: 16px 40px;
+            color: #5a4a5e;
+            font-size: clamp(15px, 3vw, 18px);
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 25px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.5s, transform 0.8s ease 0.5s, background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .visible-section .cta-btn { opacity: 1; transform: translateY(0); }
+
+        .cta-btn:hover {
+            background: linear-gradient(135deg, rgba(180, 140, 200, 0.35), rgba(200, 160, 220, 0.4));
+            box-shadow: 0 0 30px rgba(180, 140, 200, 0.2);
+        }
+
+        /* Scroll indicator */
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(58, 42, 62, 0.35);
+            font-size: 14px;
+            animation: bounce 2s ease-in-out infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ===== PHOTO STYLES ===== */
+        .photo-single {
+            width: min(320px, 80vw);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 30px 0;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+            cursor: pointer;
+        }
+
+        .visible-section .photo-single { opacity: 1; transform: translateY(0); }
+
+        .photo-single img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-single:hover img { transform: scale(1.03); }
+
+        .photo-pair {
+            display: flex;
+            gap: 16px;
+            margin: 30px 0;
+            justify-content: center;
+            max-width: 600px;
+        }
+
+        .photo-pair .photo-item {
+            flex: 1;
+            max-width: 280px;
+            aspect-ratio: 3/4;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            cursor: pointer;
+        }
+
+        .visible-section .photo-pair .photo-item:nth-child(1) {
+            transition-delay: 0.3s; opacity: 1; transform: translateY(0);
+        }
+        .visible-section .photo-pair .photo-item:nth-child(2) {
+            transition-delay: 0.5s; opacity: 1; transform: translateY(0);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-item:hover img { transform: scale(1.03); }
+
+        .photo-trio {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 30px 0;
+            max-width: 750px;
+            width: 90vw;
+        }
+
+        .photo-trio .photo-item {
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            cursor: pointer;
+        }
+
+        .visible-section .photo-trio .photo-item:nth-child(1) { transition-delay: 0.2s; opacity: 1; transform: scale(1); }
+        .visible-section .photo-trio .photo-item:nth-child(2) { transition-delay: 0.4s; opacity: 1; transform: scale(1); }
+        .visible-section .photo-trio .photo-item:nth-child(3) { transition-delay: 0.6s; opacity: 1; transform: scale(1); }
+
+        .photo-trio .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-trio .photo-item:hover img { transform: scale(1.05); }
+
+        /* Divider */
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: rgba(58, 42, 62, 0.15);
+            margin: 20px auto;
+            border-radius: 2px;
+        }
+
+        /* Quote */
+        .quote {
+            color: rgba(58, 42, 62, 0.45);
+            font-style: italic;
+            font-size: clamp(14px, 2.8vw, 17px);
+            margin-top: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease 0.5s, transform 0.8s ease 0.5s;
+        }
+
+        .visible-section .quote { opacity: 1; transform: translateY(0); }
+
+        /* ===== MOMENTS CARDS ===== */
+        .moments-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            max-width: 520px;
+            width: 90vw;
+            margin: 30px auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+
+        .visible-section .moments-grid { opacity: 1; transform: translateY(0); }
+
+        .moment-card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(58, 42, 62, 0.08);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: left;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .moment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .moment-card .card-emoji {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .moment-card .card-text {
+            color: rgba(58, 42, 62, 0.7);
+            font-size: clamp(13px, 2.5vw, 15px);
+            line-height: 1.5;
+        }
+
+        /* ===== 30 FACTS ===== */
+        .facts-list {
+            max-width: 560px;
+            width: 90vw;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+
+        .visible-section .facts-list { opacity: 1; transform: translateY(0); }
+
+        .fact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(58, 42, 62, 0.07);
+        }
+
+        .fact-number {
+            color: #9a7aaa;
+            font-size: clamp(24px, 5vw, 34px);
+            font-weight: bold;
+            min-width: 60px;
+            text-align: right;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        .fact-text {
+            color: rgba(58, 42, 62, 0.7);
+            font-size: clamp(14px, 2.8vw, 16px);
+            line-height: 1.6;
+            text-align: left;
+            padding-top: 4px;
+        }
+
+        /* ===== THE END REVEAL ===== */
+        .the-end-text {
+            color: #3a2a3e;
+            font-size: clamp(32px, 7vw, 52px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .visible-section .the-end-text { opacity: 1; transform: translateY(0); }
+
+        .reveal-text {
+            color: #3a2a3e;
+            font-size: clamp(22px, 5vw, 36px);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 1.5s, transform 1s ease 1.5s;
+            margin-top: 30px;
+        }
+
+        .visible-section .reveal-text { opacity: 1; transform: translateY(0); }
+
+        .reveal-heart {
+            font-size: 60px;
+            opacity: 0;
+            transition: opacity 1s ease 2.5s;
+            margin-top: 20px;
+        }
+
+        .visible-section .reveal-heart { opacity: 1; }
+
+        /* Chapter label */
+        .chapter-label {
+            color: rgba(58, 42, 62, 0.3);
+            font-size: clamp(12px, 2.5vw, 14px);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .visible-section .chapter-label { opacity: 1; transform: translateY(0); }
+
+        /* Final section */
+        .final-heart {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        .signature {
+            color: rgba(58, 42, 62, 0.45);
+            font-size: 15px;
+            font-style: italic;
+            margin-top: 30px;
+            letter-spacing: 1px;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .lightbox.active { display: flex; }
+
+        .lightbox img {
+            max-width: 92vw;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 36px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .section { padding: 40px 16px; }
+            .section-hero, .section-final { min-height: 100svh; }
+            .big-heart { font-size: 60px; }
+            .final-heart { font-size: 70px; }
+            .photo-single { width: min(280px, 85vw); }
+            .photo-pair { gap: 10px; }
+            .photo-pair .photo-item { max-width: 44vw; }
+            .photo-trio {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                width: 92vw;
+            }
+            .photo-trio .photo-item:last-child {
+                grid-column: 1 / -1;
+                max-width: 55%;
+                justify-self: center;
+            }
+            .moments-grid { grid-template-columns: 1fr; gap: 10px; }
+            .moment-card { padding: 14px 12px; }
+            .fact-number { min-width: 50px; font-size: clamp(20px, 5vw, 28px); }
+            .fact-item { gap: 12px; padding: 12px 0; }
+            .scroll-down { bottom: 20px; font-size: 12px; }
+            .date-badge { font-size: 16px; padding: 8px 22px; }
+            .reveal-heart { font-size: 45px; }
+        }
+
+        @supports (height: 100svh) {
+            .section-hero, .section-final { min-height: 100svh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOCK SCREEN -->
+    <div id="lock-screen">
+        <div class="lock-icon">🎂</div>
+        <div class="lock-title">Введи нашу дату</div>
+        <input
+            type="text"
+            class="password-input"
+            id="password"
+            placeholder="__.__"
+            maxlength="5"
+            autocomplete="off"
+            inputmode="numeric"
+        >
+        <div class="lock-hint">дд.мм</div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content">
+        <div class="balloons-bg" id="balloons-bg"></div>
+
+        <!-- ========== HERO ========== -->
+        <div class="section section-hero" id="s1">
+            <div class="big-heart">❤️</div>
+            <div class="section-subtitle">История, которую хочется проживать снова и снова</div>
+            <div class="names">Наша история</div>
+
+            <div class="photo-single" onclick="openLightbox(this)">
+                <img src="images/5981304278733229501.jpg" alt="" loading="lazy">
+            </div>
+
+            <div class="section-text">
+                Тебе уже 30.
+                <br><br>
+                Ты пришёл домой, увидел шарики, подарок…
+                <br>
+                Но это ещё не всё.
+                <br><br>
+                Это — мой последний сюрприз для тебя сегодня.
+                <br><br>
+                Не вещь.
+                <br>
+                А воспоминания.
+                <br><br>
+                Потому что самые ценные моменты нельзя купить.
+                <br>
+                Их можно только прожить.
+                <br><br>
+                И я счастлива, что проживаю их вместе с тобой.
+                <br><br>
+                ❤️
+            </div>
+
+            <a class="cta-btn" id="start-btn">Листать нашу историю</a>
+        </div>
+
+        <!-- ========== CHAPTER 1: CAR ========== -->
+        <div class="section" id="ch1">
+            <div class="chapter-label">Глава 1</div>
+            <div class="section-title">Всё началось с моей машины 🚗</div>
+            <div class="section-text">
+                Забавно, что наша история могла вообще не случиться.
+                <br><br>
+                В тот день какой-то мужчина лежал под моей машиной и пытался что-то от неё открутить.
+                <br><br>
+                И именно тогда появился ты.
+                <br><br>
+                Благодаря тебе моя машина не пострадала (почти 🤣).
+                <br><br>
+                Наверное, тогда ты ещё не знал, что спасаешь не только машину.
+                <br><br>
+                Ты случайно стал человеком, который вскоре изменит всю мою жизнь.
+            </div>
+            <div class="photo-single" onclick="openLightbox(this)">
+                <img src="images/5981304278733229496.jpg" alt="" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 2: LOVE ========== -->
+        <div class="section" id="ch2">
+            <div class="chapter-label">Глава 2</div>
+            <div class="section-title">Любовь с первого взгляда ❤️</div>
+            <div class="section-text">
+                Говорят, любовь с первого взгляда бывает только в фильмах.
+                <br><br>
+                Но, кажется, мы решили проверить эту теорию.
+                <br><br>
+                Один взгляд.
+                <br>
+                Несколько разговоров.
+                <br>
+                И всё стало совсем не так, как раньше.
+                <br><br>
+                А потом появились наши маленькие секреты…
+                <br><br>
+                Тайные встречи.
+                <br>
+                Тайные переписки.
+                <br>
+                И желание проводить вместе каждую свободную минуту.
+            </div>
+            <div class="photo-pair">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229499.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229500.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 3: QUADS ========== -->
+        <div class="section" id="ch3">
+            <div class="chapter-label">Глава 3</div>
+            <div class="section-title">Наши приключения на квадриках 🏍</div>
+            <div class="section-text">
+                Если кто-то спросит, что мы любим больше всего…
+                <br><br>
+                Ответ очевиден.
+                <br><br>
+                Квадрики.
+                <br>
+                Грязь.
+                <br>
+                Скорость.
+                <br>
+                И чувство свободы.
+                <br><br>
+                Каждая поездка превращается в маленькое приключение, которое хочется повторять снова.
+            </div>
+            <div class="photo-pair">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229509.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229508.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 4: SUP ========== -->
+        <div class="section" id="ch4">
+            <div class="chapter-label">Глава 4</div>
+            <div class="section-title">Когда рядом только вода и мы 🌊</div>
+            <div class="section-text">
+                SUP-доски.
+                <br><br>
+                Иногда счастье выглядит очень просто.
+                <br><br>
+                Тихая вода.
+                <br>
+                Закат.
+                <br>
+                Смех.
+                <br><br>
+                И человек рядом, с которым хорошо даже молчать.
+            </div>
+            <div class="photo-pair">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229511.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229510.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 5: ESTONIA ========== -->
+        <div class="section" id="ch5">
+            <div class="chapter-label">Глава 5</div>
+            <div class="section-title">Первая страна вместе 🇪🇪</div>
+            <div class="section-text">
+                Эстония стала нашим первым маленьким путешествием.
+                <br><br>
+                Новые улицы.
+                <br>
+                Новые впечатления.
+                <br>
+                И ещё одна глава нашей истории.
+                <br><br>
+                Тогда мы даже не представляли, сколько всего нас ещё ждёт впереди.
+            </div>
+            <div class="photo-trio">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229518.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229519.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229520.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 6: SPAIN ========== -->
+        <div class="section" id="ch6">
+            <div class="chapter-label">Глава 6</div>
+            <div class="section-title">Следующая остановка — Испания 🇪🇸</div>
+            <div class="section-text">
+                Совсем скоро нас ждёт ещё одно приключение.
+                <br><br>
+                Новые города.
+                <br>
+                Новые фотографии.
+                <br>
+                Новые воспоминания.
+                <br><br>
+                И ещё одна глава нашей истории.
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 7: MOMENTS ========== -->
+        <div class="section" id="ch7">
+            <div class="chapter-label">Глава 7</div>
+            <div class="section-title">Маленькие моменты, за которые я люблю нас ❤️</div>
+
+            <div class="moments-grid">
+                <div class="moment-card">
+                    <div class="card-emoji">☕</div>
+                    <div class="card-text">Спонтанные поездки</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">😂</div>
+                    <div class="card-text">Наши шутки, которые понимаем только мы</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">📸</div>
+                    <div class="card-text">Миллион совместных фотографий</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🤍</div>
+                    <div class="card-text">Объятия после тяжёлого дня</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🚗</div>
+                    <div class="card-text">Просто ехать куда-нибудь без цели</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🌅</div>
+                    <div class="card-text">Смотреть закаты</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🎵</div>
+                    <div class="card-text">Петь любимые песни в машине</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🍕</div>
+                    <div class="card-text">Решать, что заказать, дольше, чем потом есть</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">🙈</div>
+                    <div class="card-text">Подкалывать друг друга</div>
+                </div>
+                <div class="moment-card">
+                    <div class="card-emoji">❤️</div>
+                    <div class="card-text">Каждый день выбирать друг друга снова</div>
+                </div>
+            </div>
+
+            <div class="photo-trio">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229504.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229505.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229506.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+            <div class="photo-pair">
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229502.jpg" alt="" loading="lazy">
+                </div>
+                <div class="photo-item" onclick="openLightbox(this)">
+                    <img src="images/5981304278733229503.jpg" alt="" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CHAPTER 8: THANK YOU ========== -->
+        <div class="section" id="ch8">
+            <div class="chapter-label">Глава 8</div>
+            <div class="section-title">Спасибо тебе</div>
+            <div class="section-text">
+                Спасибо, что появился именно тогда.
+                <br><br>
+                Спасибо за заботу.
+                <br>
+                За поддержку.
+                <br>
+                За смех.
+                <br>
+                За все наши путешествия.
+                <br>
+                За все моменты, которые ещё даже не произошли.
+                <br><br>
+                Мне очень нравится наша история.
+                <br><br>
+                И больше всего мне нравится то, что она ещё далеко не закончилась.
+            </div>
+            <div class="photo-single" onclick="openLightbox(this)">
+                <img src="images/5981304278733229507.jpg" alt="" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== THE END? ========== -->
+        <div class="section" id="the-end">
+            <div class="the-end-text">The End?</div>
+            <div class="reveal-text">
+                Нет.
+                <br>
+                Это только начало.
+            </div>
+            <div class="reveal-heart">❤️</div>
+        </div>
+
+        <!-- ========== 30 FACTS ========== -->
+        <div class="section" id="facts">
+            <div class="big-heart">🎈</div>
+            <div class="section-title">Рома в цифрах</div>
+            <div class="section-subtitle">30 фактов к твоим 30 годам</div>
+
+            <div class="facts-list">
+                <div class="fact-item">
+                    <div class="fact-number">100%</div>
+                    <div class="fact-text">надёжности. С тобой всегда спокойно.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">0</div>
+                    <div class="fact-text">шансов было не влюбиться в тебя.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">1</div>
+                    <div class="fact-text">случайная встреча, которая изменила всё.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">2</div>
+                    <div class="fact-text">человека, которые стали настоящей командой.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">3</div>
+                    <div class="fact-text">слова, которые хочется говорить тебе каждый день: «Я тебя люблю».</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">4</div>
+                    <div class="fact-text">колеса квадрика, которые уже столько раз увозили нас навстречу приключениям.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">5</div>
+                    <div class="fact-text">минут рядом с тобой достаточно, чтобы настроение стало лучше.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">6</div>
+                    <div class="fact-text">букв в слове «любовь». Совпадение? Не думаю.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">7</div>
+                    <div class="fact-text">дней в неделе, и каждый хочется провести рядом с тобой.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">8</div>
+                    <div class="fact-text">причин улыбнуться, пока ты ещё только проснулся.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">9</div>
+                    <div class="fact-text">из 10 за чувство юмора… хотя нет, все 10 из 10.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">10</div>
+                    <div class="fact-text">секунд хватает, чтобы ты придумал очередную авантюру.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">11</div>
+                    <div class="fact-text">из 10 уровень твоей заботы.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">12</div>
+                    <div class="fact-text">месяцев в году, и каждый рядом с тобой особенный.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">13</div>
+                    <div class="fact-text">число, которое нам точно не страшно, ведь мы вместе.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">14</div>
+                    <div class="fact-text">причин гордиться тобой… хотя их намного больше.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">15</div>
+                    <div class="fact-text">секунд достаточно, чтобы соскучиться, когда тебя нет рядом.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">16</div>
+                    <div class="fact-text">поводов отправиться в очередное путешествие прямо сейчас.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">17</div>
+                    <div class="fact-text">миллионов смешных моментов уже было (примерно 😄).</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">18</div>
+                    <div class="fact-text">раз в день я думаю: «Как же мне повезло».</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">19</div>
+                    <div class="fact-text">раз ты подколешь меня, прежде чем скажешь что-то серьёзное.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">20</div>
+                    <div class="fact-text">приключений уже позади… и ещё сотни впереди.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">21</div>
+                    <div class="fact-text">мечта, которую мы обязательно исполним вместе.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">22</div>
+                    <div class="fact-text">причины сказать тебе «спасибо» только за сегодняшний день.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">23</div>
+                    <div class="fact-text">фотографии из путешествий, после которых хочется сразу ехать дальше.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">24/7</div>
+                    <div class="fact-text">ты в моих мыслях.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">25</div>
+                    <div class="fact-text">улыбок ты даришь мне каждый день.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">26</div>
+                    <div class="fact-text">моментов, когда обычный день превращался в маленькое приключение.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">27</div>
+                    <div class="fact-text">новых мест ещё ждут нас впереди.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">28</div>
+                    <div class="fact-text">закатов мы обязательно встретим вместе.</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">29</div>
+                    <div class="fact-text">глав нашей истории уже написано…</div>
+                </div>
+                <div class="fact-item">
+                    <div class="fact-number">30</div>
+                    <div class="fact-text">лет исполнилось самому лучшему мужчине, которого я когда-либо встречала.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== FINAL ========== -->
+        <div class="section section-final" id="final">
+            <div class="final-heart">💕</div>
+            <div class="section-title">С Днём Рождения, Рома!</div>
+            <div class="divider"></div>
+            <div class="section-text">
+                01.07.2026
+                <br><br>
+                30 лет.
+                <br>
+                30 причин любить тебя.
+                <br>
+                И целая жизнь впереди, чтобы находить новые.
+                <br><br>
+                ❤️
+            </div>
+            <div class="photo-single" onclick="openLightbox(this)">
+                <img src="images/b204078d-b782-474a-934a-c4ca6acf273d.jfif" alt="" loading="lazy">
+            </div>
+            <div class="signature section-extra">
+                Твоя зая 🤍
+            </div>
+        </div>
+
+        <!-- Lightbox -->
+        <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+            <div class="lightbox-close">&times;</div>
+            <img id="lightbox-img" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        // ===== PASSWORD =====
+        const passwordInput = document.getElementById('password');
+        const lockScreen = document.getElementById('lock-screen');
+        const mainContent = document.getElementById('main-content');
+        const CORRECT_PASSWORD = '14.01';
+
+        passwordInput.addEventListener('input', function () {
+            let val = this.value.replace(/[^\d.]/g, '');
+            if (val.length === 2 && !val.includes('.')) val += '.';
+            this.value = val;
+
+            if (val === CORRECT_PASSWORD) {
+                lockScreen.classList.add('unlocked');
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    mainContent.classList.add('visible');
+                    document.body.style.overflow = 'auto';
+                    initMainContent();
+                }, 800);
+            } else if (val.length === 5 && val !== CORRECT_PASSWORD) {
+                this.classList.add('error-shake');
+                setTimeout(() => {
+                    this.classList.remove('error-shake');
+                    this.value = '';
+                }, 500);
+            }
+        });
+
+        passwordInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && this.value !== CORRECT_PASSWORD) {
+                this.classList.add('error-shake');
+                setTimeout(() => {
+                    this.classList.remove('error-shake');
+                    this.value = '';
+                }, 500);
+            }
+        });
+
+        passwordInput.focus();
+
+        // ===== INIT =====
+        function initMainContent() {
+            createFloatingBalloons();
+            observeSections();
+
+            document.getElementById('start-btn').addEventListener('click', function () {
+                document.getElementById('ch1').scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+
+        function createFloatingBalloons() {
+            const c = document.getElementById('balloons-bg');
+            const b = ['🎈', '🎉', '🎊', '✨', '🎁', '🎀', '⭐'];
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-balloon balloon-drift';
+                el.textContent = b[Math.floor(Math.random() * b.length)];
+                el.style.left = Math.random() * 95 + '%';
+                el.style.top = Math.random() * 95 + '%';
+                el.style.fontSize = (14 + Math.random() * 18) + 'px';
+                el.style.animationDuration = (3 + Math.random() * 4) + 's';
+                el.style.animationDelay = Math.random() * 3 + 's';
+                c.appendChild(el);
+            }
+        }
+
+        function observeSections() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) e.target.classList.add('visible-section');
+                });
+            }, { threshold: 0.15 });
+            document.querySelectorAll('.section').forEach(s => observer.observe(s));
+            document.querySelector('.section').classList.add('visible-section');
+        }
+
+        // Lightbox
+        function openLightbox(el) {
+            const img = el.querySelector('img') || el;
+            document.getElementById('lightbox-img').src = img.src;
+            document.getElementById('lightbox').classList.add('active');
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
